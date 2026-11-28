@@ -32,6 +32,7 @@
 <link rel="preload" as="image" href="img/bg-1.webp">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/+esm" crossorigin>
 <link rel="modulepreload" href="ribbon.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
 
 <style>
 :root{
@@ -93,7 +94,7 @@ a{color:inherit}
 .env-flap{z-index:4;transform-origin:50% 0;background:linear-gradient(#F5E8E3,#ECDAD2);clip-path:polygon(0 0,100% 0,50% 60%)}
 .envelope .seal{z-index:5;inset:auto;left:50%;top:60%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(7,37,25,.35));opacity:0;transition:opacity .8s ease}
 .envelope.show-seal .seal{opacity:1}
-.ribbon-gl{position:absolute;left:50%;top:60%;width:130%;aspect-ratio:5.2/4.4;transform:translate(-50%,-50%);z-index:6;pointer-events:none;animation:ribbonIn 1.2s ease;filter:drop-shadow(0 3px 3px rgba(90,50,45,.28))}
+.ribbon-gl{position:absolute;left:50%;top:60%;width:130%;aspect-ratio:5.2/4.4;transform:translate(-50%,-50%);z-index:6;pointer-events:none;animation:ribbonIn 1.2s ease}
 .envelope.has-ribbon .seal{display:none}
 .seal-half{position:absolute;inset:0}
 .seal-half.l{clip-path:polygon(0 0,52% 0,46% 40%,54% 62%,48% 100%,0 100%)}
@@ -114,7 +115,7 @@ html.is-open .thread{opacity:1}
 main{position:relative;z-index:1}
 .scene{position:relative;padding:12svh 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .scene.pinned{height:100svh;min-height:0;padding:0 22px}
-.bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.bg{position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent)}
 .bg img{width:100%;height:120%;object-fit:cover;opacity:.32}
 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--ivory),rgba(251,246,243,.45) 30%,rgba(251,246,243,.55) 70%,var(--ivory))}
 
@@ -532,7 +533,7 @@ footer .mono small{display:block;font-family:var(--serif);font-size:11px;letter-
     </div>
   </section>
 
-  <footer>
+  <footer data-petals=".06" data-dust=".3">
     <p class="eyebrow reveal">With best compliments from</p>
     <p class="compl reveal">Azam Khan · Shahnawaz Pathan<br>&amp; all relatives and friends</p>
     <p class="ameen reveal">May Allah bless Tasmiya and Faiz with a beautiful marriage filled with love, happiness, peace and endless barakah. Ameen.</p>
@@ -540,7 +541,7 @@ footer .mono small{display:block;font-family:var(--serif);font-size:11px;letter-
   </footer>
 </main>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/+esm"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/+esm","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>

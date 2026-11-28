@@ -101,10 +101,10 @@ export function initScene(S) {
   dust.frustumCulled = false;
   scene.add(dust);
 
-  /* ---------- closing floral arch: roses, jasmine and leaves close from both sides to the apex ---------- */
+  /* ---------- closing floral arch: roses, baby's breath and leaves close from both sides to the apex ---------- */
   const parts = [];
   const R = mobile ? 9 : 11;
-  const ROSES = [0x9e2b3a, 0xe8c4c0, 0xb8394a, 0xf2d9d2];
+  const ROSES = [0xe6a1ad, 0xf7dad6, 0xfcf2ec, 0xd48593]; // dusty pink, blush, ivory, deeper rose: no crimson
   // rings of overlapping, increasingly upright petals: open outside, a tight bud in the middle
   const addRose = (f, side, ci, big = 1) => [[6, .45, .3, 1.3], [5, .9, .23, 1.25], [4, 1.25, .16, 1.15], [3, 1.5, .1, 1]].forEach(([n, tilt, s, kx], ring) => {
     for (let j = 0; j < n; j++) parts.push({ f, side, a: j / n * 6.283 + ring * .55 + rand(0, .3), tilt, s: s * big, kx, z: ring * .03, hex: ROSES[ci], dl: -ring * .05 });
@@ -114,15 +114,22 @@ export function initScene(S) {
       const f = (k + .5) / R;
       addRose(f, side, (k + (side > 0 ? 1 : 0)) % 4);
       parts.push({ f, side, leaf: 1, s: .3, kx: .45, z: -.05, hex: 0x7c9a68, dl: 0 }, { f, side, leaf: -1, s: .26, kx: .45, z: -.05, hex: 0x8aa877, dl: 0 });
-      if (k < R - 1) for (let j = 0; j < 5; j++) parts.push({ f: (k + 1) / R, side, a: j / 5 * 6.283, tilt: .3, s: .1, kx: .6, z: .02, out: .16, hex: 0xffffff, dl: 0 });
     }
   }
   addRose(1, 0, 0, 1.3);
-  const arch = new THREE.InstancedMesh(geo.clone().translate(0, .5, 0), mat, parts.length); // pivot at petal base
+  // velvety rose petals, and baby's breath (tiny white florets) between the roses
+  const roseMat = new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, roughness: .6, sheen: .9, sheenRoughness: .45, sheenColor: new THREE.Color('#ffffff'), transparent: true });
+  const arch = new THREE.InstancedMesh(geo.clone().translate(0, .5, 0), roseMat, parts.length); // pivot at petal base
+  const buds = [];
+  for (const side of [-1, 1]) for (let k = 0; k < R - 1; k++) for (let j = 0; j < 9; j++) buds.push({ f: (k + 1) / R + rand(-.02, .02), side, ox: rand(-.14, .14), oy: rand(-.14, .14), s: rand(.022, .038) });
+  const budMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8, transparent: true });
+  const bb = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), budMat, buds.length);
+  bb.frustumCulled = false;
+  buds.forEach((q, i) => bb.setMatrixAt(i, ZERO));
   arch.frustumCulled = false;
   parts.forEach((q, i) => { arch.setColorAt(i, color.setHex(q.hex).offsetHSL(0, 0, q.dl + rand(-.03, .03))); arch.setMatrixAt(i, ZERO); });
   const group = new THREE.Group();
-  group.add(arch);
+  group.add(arch, bb);
   scene.add(group);
 
   let pts = [], U = 1, lastG = -1;
@@ -168,6 +175,13 @@ export function initScene(S) {
       arch.setMatrixAt(i, m4.compose(v3, qa, s3.set(s * q.kx, s, s)));
     });
     arch.instanceMatrix.needsUpdate = true;
+    buds.forEach((q, i) => {
+      const vis = Math.min(1, Math.max(0, (S.garland * 1.12 - q.f * .95) / .17));
+      if (vis <= 0) return bb.setMatrixAt(i, ZERO);
+      const p = at(q.f), m = q.side, e = 1 - Math.pow(1 - vis, 3);
+      bb.setMatrixAt(i, m4.compose(v3.set((p.x - p.ty * .16 * U + q.ox * U) * m, p.y + p.tx * .16 * U + q.oy * U, .04), qa.identity(), s3.setScalar(q.s * e * U)));
+    });
+    bb.instanceMatrix.needsUpdate = true;
   }
 
   function resize() {
@@ -188,7 +202,7 @@ export function initScene(S) {
     last = time;
     resize();
     const v = S.velocity, wpp = 2 * halfH(0) / H;
-    boost = Math.max(0, boost - dt / 9);
+    boost = Math.max(0, boost - dt / 6);
     const target = boost > 0 ? N : Math.round(N * S.intensity);
     const spinK = 1 + Math.min(3, Math.abs(v) * .05);
 
@@ -220,9 +234,12 @@ export function initScene(S) {
 
     // keep the floral arch glued to the closing section, wherever it is on screen
     const r = S.closing.getBoundingClientRect();
-    group.visible = r.bottom > 0 && r.top < H;
+    const fade = Math.min(1, Math.max(0, 1 + r.top / (H * .45))); // the arch fades away as the closing scrolls off, never cut mid-screen
+    roseMat.opacity = budMat.opacity = fade;
+    group.visible = fade > 0 && r.bottom > 0 && r.top < H;
     if (group.visible) {
       group.position.y = -(r.top + r.height / 2 - H / 2) * wpp;
+      group.scale.setScalar(.92 + .08 * fade);
       group.rotation.y = Math.sin(time * .35) * .06 + S.tiltX * .12;
       group.rotation.x = -S.tiltY * .06;
       if (Math.abs(S.garland - lastG) > .0005) { placeArch(); lastG = S.garland; }

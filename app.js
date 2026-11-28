@@ -141,16 +141,16 @@ function open() {
     unlock();
     return;
   }
-  const D = ribbon ? .9 : 0; // the bow unties first, then the flap lifts
+  const D = ribbon ? 1.05 : 0; // the bow unties first, then the flap lifts
   let seen = false;
   try { seen = !!localStorage.getItem('tf-opened'); localStorage.setItem('tf-opened', '1'); } catch {}
   const tl = gsap.timeline({ defaults: { ease: 'power2.inOut' }, onComplete: () => { opening.remove(); if (ribbon) { gsap.ticker.remove(ribbon.tick); ribbon.dispose(); } } })
     .set('.op-hint, .op-text', { animation: 'none', opacity: 1 }) // CSS keyframes would otherwise pin their opacity
     .to('.op-hint, .op-text', { opacity: 0, duration: .7 });
   if (ribbon) tl
-    .to(ribbon.state, { k: 1, duration: 1.1 }, 0)
-    .to(ribbon.state, { f: 1, duration: 1.3, ease: 'power1.in' }, .6)
-    .to(ribbon.canvas, { opacity: 0, duration: .5 }, 1.4);
+    .to(ribbon.state, { k: 1, duration: 1.35, ease: 'power1.inOut' }, 0)
+    .to(ribbon.state, { f: 1, duration: 1.3, ease: 'power1.in' }, .95)
+    .to(ribbon.canvas, { opacity: 0, duration: .5 }, 1.75);
   else tl
     .to('.seal-half.l', { x: -16, y: 6, rotation: -26, opacity: 0, duration: 1, ease: 'power2.out' }, 0)
     .to('.seal-half.r', { x: 16, y: 6, rotation: 26, opacity: 0, duration: 1, ease: 'power2.out' }, 0);
@@ -268,7 +268,7 @@ const scenes = {
       scrollTrigger: {
         trigger: sec, start: 'top 60%', end: '+=180%', scrub: 1.4,
         onUpdate: s => {
-          if (s.progress > .95 && !showered) { showered = true; three?.burst(); }
+          if (s.progress > .8 && !showered) { showered = true; three?.burst(); }
           if (s.progress < .5) showered = false;
         },
       },
