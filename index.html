@@ -30,6 +30,8 @@
 <!-- Nastaliq is subset to only the letters used on this page (text=), a few KB instead of ~1 MB -->
 <link rel="preload" as="style" onload="this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=block&text=%20%D8%A2%D8%A3%D8%A5%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AD%D8%AE%D8%AF%D8%B1%D8%B2%D8%B3%D8%B9%D9%81%D9%82%D9%83%D9%84%D9%85%D9%86%D9%87%D9%88%D9%8A%D9%8B%D9%8C%D9%8D%D9%8E%D9%8F%D9%90%D9%91%D9%92%D9%B0%EF%B7%BA">
 <link rel="preload" as="image" href="img/bg-1.webp">
+<!-- the import map must come before any module preload, or a cached module can resolve "three" too early -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/+esm","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/+esm" crossorigin>
 <link rel="modulepreload" href="ribbon.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
@@ -541,7 +543,6 @@ footer .mono small{display:block;font-family:var(--serif);font-size:11px;letter-
   </footer>
 </main>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/+esm","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
