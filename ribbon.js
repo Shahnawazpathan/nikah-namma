@@ -1,45 +1,16 @@
-// A rose-gold satin ribbon tied in a bow around the envelope, in Three.js.
-// Satin look: silk sheen and stretched highlights along the weave, soft studio reflections, and a real soft
-// shadow cast onto the envelope. Tapping unties it the way a ribbon really comes undone: a small tug, one loop
-// slips through the knot and then the other, the knot lets go, the band loosens off both sides and the tails fall.
+// A rose-gold satin ribbon tied in a bow, built straight into the main scene (stage.js), so it takes the same light,
+// casts a real soft shadow on the envelope and unties in the same camera. The knot sits at the origin; the band
+// runs ±2.2 along x. Satin look: silk sheen, highlights stretched along the weave, soft studio reflections.
+// Tapping unties it the way a ribbon really comes undone: a small tug, one loop slips through the knot and then
+// the other, the knot lets go, the band loosens off both sides and the tails fall.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const VIEW_W = 5.2, VIEW_H = 4.4, FOV = 28; // world units; the envelope is 4 wide, the knot sits at the origin
-const HW = .17, COLS = 5;                   // half the ribbon width; vertices across it (lets the satin curve)
+const HW = .17, COLS = 5; // half the ribbon width; vertices across it (lets the satin curve)
 const clamp01 = x => Math.min(1, Math.max(0, x));
 const ease = x => x * x * (3 - 2 * x);
 
-export function mountRibbon(envelope) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'ribbon-gl';
-  canvas.setAttribute('aria-hidden', 'true');
-  envelope.append(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0, 0);
-  renderer.toneMapping = THREE.NeutralToneMapping; // keeps the rose gold true while taming highlights
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-
-  const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
-  scene.environmentIntensity = .85;
-  const camera = new THREE.PerspectiveCamera(FOV, VIEW_W / VIEW_H, .1, 50);
-  camera.position.z = VIEW_H / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-  const key = new THREE.DirectionalLight(0xfff4ee, 1.7);
-  key.position.set(-1.5, 2.6, 6);
-  key.castShadow = true;
-  Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: .5, far: 20 });
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.bias = -.0004;
-  key.shadow.normalBias = .02;
-  scene.add(key);
-  // invisible surface on the envelope that only shows the ribbon's shadow
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(VIEW_W * 1.3, VIEW_H * 1.3), new THREE.ShadowMaterial({ color: 0x6b3a33, opacity: .26 }));
-  catcher.receiveShadow = true;
-  scene.add(catcher);
+export function createRibbon() {
+  const group = new THREE.Group();
 
   // rose-gold satin across the width: darker toward the folds, a pale woven selvedge on each edge
   const c = document.createElement('canvas');
@@ -72,7 +43,7 @@ export function mountRibbon(envelope) {
     const mesh = new THREE.Mesh(geo, mat);
     mesh.frustumCulled = false;
     mesh.castShadow = true;
-    scene.add(mesh);
+    group.add(mesh);
     pieces.push({ geo, rows, fn, cup, notch, C: Array.from({ length: rows }, () => new THREE.Vector3()), W: Array.from({ length: rows }, () => new THREE.Vector3()) });
   }
   const T = new THREE.Vector3(), N = new THREE.Vector3(), Wn = new THREE.Vector3();
@@ -129,21 +100,10 @@ export function mountRibbon(envelope) {
     w.set(0, HW * .85 * kn, 0);
   }, { cup: .015 });
 
-  let cw = 0, ch = 0;
-  function tick(time) {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w) return;
-    if (w !== cw || h !== ch) { cw = w; ch = h; renderer.setSize(w, h, false); }
+  function update(time) {
     const tug = Math.sin(Math.PI * clamp01(state.k / .22)) * .07; // the first little pull on the right tail
     tugX = tug; tugY = -tug * .4;
     for (const p of pieces) build(p, time);
-    renderer.render(scene, camera);
   }
-  function dispose() {
-    pmrem.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss(); // free the GPU context for the petals
-    canvas.remove();
-  }
-  return { canvas, state, tick, dispose };
+  return { group, state, update };
 }
