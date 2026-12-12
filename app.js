@@ -1,142 +1,158 @@
-// Nikah invitation — one continuous take, then one sheet.
-// stage.js draws the scene from a handful of numbers (stage.p); the GSAP timeline below tweens them, and also
-// reveals the words printed on the card. Everything after the take is a normal scrolling page.
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement;
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (x, a = -1, b = 1) => Math.min(b, Math.max(a, x));
+// The invitation, music and guest controls work independently of WebGL.
+(() => {
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+  const {classList: mode} = root;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const audio = $('#music');
+  const skip = $('#skip'), seal = $('#unseal'), book = $('#book');
+  const show = window.nikah = {
+    phase: 'cover', union: 0, turn: 0, lift: 0, burst: 0, spill: 0, hover: false, motion
+  };
+  let intro, prelude, resumeMusic = false;
+  book.inert = true;
+  history.scrollRestoration = 'manual';
+  scrollTo(0, 0);
 
-// shared with the stage (tilt) and the WebGL petals (velocity, intensity)
-const S = { started: false, velocity: 0, tiltX: 0, tiltY: 0, intensity: 1, dust: .6 };
-let stage = null, three = null, tl = null;
-
-history.scrollRestoration = 'manual';
-scrollTo(0, 0);
-
-/* ───────────── countdown ───────────── */
-const NIKAH = Date.parse('2027-01-04T18:15:00+05:30'); // Maghrib in Mumbra on 4 Jan is ~6:13 PM
-const END = Date.parse('2027-01-04T23:00:00+05:30');
-const cd = { d: $('#cd-d'), h: $('#cd-h'), m: $('#cd-m'), note: $('#cd-note') };
-function countdown() {
-  const now = Date.now(), ms = Math.max(0, NIKAH - now), pad = n => String(n).padStart(2, '0');
-  cd.d.textContent = pad(Math.floor(ms / 864e5));
-  cd.h.textContent = pad(Math.floor(ms / 36e5) % 24);
-  cd.m.textContent = pad(Math.floor(ms / 6e4) % 60);
-  if (now >= NIKAH) cd.note.textContent = now < END
-    ? 'The celebration is happening now · Alhamdulillah'
-    : 'Alhamdulillah, the Nikah has taken place. Jazakallah khair for your duas.';
-}
-countdown();
-setInterval(countdown, 1000);
-
-/* ───────────── music: starts on the tap, fades in, always on (the guest's phone has the volume) ───────────── */
-const music = $('#music');
-function startMusic() { // must run inside the tap (autoplay rules)
-  music.volume = 0;
-  music.play().catch(() => {});
-  if (window.gsap) gsap.to(music, { volume: .85, duration: 4, ease: 'power1.in' }); else music.volume = .85;
-}
-document.addEventListener('visibilitychange', () => { // never keep playing from a tab nobody is looking at
-  if (!S.started) return;
-  if (document.hidden) music.pause(); else music.play().catch(() => {});
-});
-// if a browser held the sound back, the next touch anywhere brings it in
-addEventListener('pointerdown', () => { if (S.started && music.paused && !document.hidden) music.play().catch(() => {}); }, { passive: true });
-
-/* ───────────── tilt: gyroscope on phones, the pointer on desktop, a finger drag where there is no gyroscope (iPhone) ───────────── */
-let tx = 0, ty = 0, gyro = false;
-addEventListener('pointermove', e => {
-  if (e.pointerType === 'mouse' || (e.pointerType === 'touch' && !gyro)) { tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; }
-}, { passive: true });
-addEventListener('pointerup', e => { if (e.pointerType === 'touch' && !gyro) tx = ty = 0; }, { passive: true });
-addEventListener('deviceorientation', e => {
-  if (e.gamma == null) return;
-  gyro = true;
-  tx = clamp(e.gamma / 30); ty = clamp((e.beta - 50) / 30);
-});
-
-let lastY = 0, lastSp = -1;
-function frame(time, dt) {
-  const d = Math.min(.05, dt / 1000 || .016), k = 1 - Math.exp(-d * 7.5); // settles in ~450 ms at any refresh rate
-  S.tiltX += (tx - S.tiltX) * k; S.tiltY += (ty - S.tiltY) * k;
-  root.style.setProperty('--gx', (.5 + S.tiltX * .45 + Math.sin(time * .5) * .15).toFixed(3)); // the foil catches the light
-  const y = scrollY;
-  S.velocity += (y - lastY - S.velocity) * .25; lastY = y;
-  const sp = Math.min(1, y / (innerHeight * .8));
-  if (sp !== lastSp) { lastSp = sp; root.style.setProperty('--sp', sp.toFixed(3)); }
-}
-
-/* ───────────── the sheet arrives as it is scrolled into view ───────────── */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -5% 0px' });
-$$('.rv').forEach(el => { el.style.setProperty('--d', Math.min(5, [...el.parentNode.children].indexOf(el)) * .07 + 's'); io.observe(el); });
-
-/* ───────────── the take ───────────── */
-const gate = $('#gate');
-function unlock() { root.classList.remove('is-locked'); root.classList.add('is-open'); }
-function showFinal() { // no WebGL, no GSAP, or reduced motion: the finished card at once
-  root.classList.add('static');
-  if (window.gsap && stage) { tl.progress(1, false); }
-  unlock();
-}
-function buildTake() {
-  const P = stage.p, names = $$('.write', $('#face'));
-  tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onComplete: () => { S.intensity = .55; } });
-  // stage.js applies its own easing to flap, out, dive, pop and rack, so these tween linearly
-  tl.to(P, { k: 1, duration: 1.35, ease: 'power1.inOut' }, 0)            // the ribbon unties
-    .to(P, { f: 1, duration: 1.3, ease: 'power1.in' }, .95)              // and slides away
-    .to(P, { flap: 1, duration: 1.5 }, 1.5)                              // the flap opens onto the linen
-    .to(P, { out: 1, duration: 2.3 }, 2.7)                               // the card is drawn out
-    .to(P, { dive: 1, duration: 3.8 }, 3.3)                              // the camera follows it, and closes in
-    .to(P, { pop: 1, duration: 2.8 }, 5.2)                               // the layers rise apart
-    .to(P, { glow: 1, duration: 2.4, ease: 'sine.inOut' }, 5.4)          // the lamps come up
-    .add(() => three?.burst(), 5.6)
-    .to(P, { rack: 1, duration: 3.6 }, 6.2)                              // the photograph comes into (soft) focus
-    .fromTo('.f-bis', { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 1.6, ease: 'power2.out' }, 7)
-    .fromTo('.f-eye', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' }, 7.8)
-    .fromTo(names[0], { '--p': '0%' }, { '--p': '118%', duration: 1.5, ease: 'power1.inOut' }, 8.2)
-    .fromTo('#amp', { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: 1, ease: 'back.out(2)' }, 9.2)
-    .fromTo(names[1], { '--p': '0%' }, { '--p': '118%', duration: 1.3, ease: 'power1.inOut' }, 9.6)
-    .fromTo('.f-line', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1.4, ease: 'power2.out' }, 10.6)
-    .fromTo('.f-date', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 1.2, ease: 'power2.out' }, 11.4)
-    .add(unlock, 11.6)
-    .to(root, { '--cue': 1, duration: 1 }, 12.2);
-  window.__tl = tl; // handy for stepping through the take
-}
-function open() {
-  if (S.started) return;
-  S.started = true;
-  gate.classList.add('off');
-  window.gsap?.to(gate, { opacity: 0, duration: .8 });
-  startMusic();
-  if (!tl || reduced) { showFinal(); return; }
-  let seen = false;
-  try { seen = !!localStorage.getItem('tf-opened'); localStorage.setItem('tf-opened', '1'); } catch {}
-  tl.timeScale(seen ? 1.6 : 1).play(0); // a returning guest (checking the venue or the time) gets it quicker
-}
-gate.addEventListener('click', open);
-// a tap while the take is playing fast-forwards it
-addEventListener('pointerdown', () => { if (tl?.isActive() && tl.time() > 2.5 && tl.timeScale() < 3) gsap.to(tl, { timeScale: 4, duration: .4 }); });
-
-async function start() {
-  if (!window.gsap) { root.classList.add('no-gl', 'static'); }
-  else {
-    gsap.ticker.add(frame);
-    gsap.ticker.lagSmoothing(0);
-    try {
-      const { createStage } = await import('./stage.js');
-      stage = await Promise.race([createStage($('#stage'), $('#face'), S), new Promise((_, no) => setTimeout(() => no(new Error('the scene took too long')), 15000))]);
-      gsap.ticker.add(stage.tick);
-      buildTake();
-    } catch (err) { console.warn('3D off:', err); root.classList.add('no-gl'); }
-    if (!reduced) import('./petals.js')
-      .then(m => { three = m.initScene(S); gsap.ticker.add(three.tick); if (S.started && tl?.time() > 5.6) three.burst(); })
-      .catch(err => console.warn('petals off:', err));
+  // Same approximate Maghrib target as the family's previous invitation. The ceremony is after prayer.
+  function count() {
+    const ms = Date.parse('2027-01-04T18:15:00+05:30') - Date.now();
+    const ended = Date.now() >= Date.parse('2027-01-04T23:00:00+05:30');
+    const mins = Math.max(0, Math.ceil(ms / 60000));
+    const fields = [Math.floor(mins / 1440), Math.floor(mins / 60) % 24, mins % 60];
+    ['days','hours','minutes'].forEach((key, i) => $('#'+key).textContent = String(fields[i]).padStart(2,'0'));
+    if (ms <= 0) {
+      $('.clock').hidden = true;
+      $('#countnote').textContent = ended ? 'Alhamdulillah, the Nikah has taken place. Jazakallah khair for your duas.' : 'The celebration is happening now · Alhamdulillah';
+    }
   }
-  const boot = $('#boot');
-  boot.classList.add('gone');
-  setTimeout(() => boot.remove(), 1000);
-  gate.focus({ preventScroll: true });
-  if (window.__open) open();
-}
-start();
+  count();
+  setInterval(count, 15000);
+
+  // Warm the local track once the art and lettering are on screen.
+  addEventListener('load', () => {
+    if(!navigator.connection?.saveData && audio.paused) audio.preload = 'auto';
+  }, {once:true});
+  function play() {
+    if (document.hidden) return;
+    audio.volume = .6;
+    audio.play().catch(() => { /* The invitation also works with audio blocked. */ });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      resumeMusic = !audio.paused;
+      audio.pause();
+    } else if (resumeMusic) {
+      resumeMusic = false;
+      play();
+    }
+  });
+
+  // A single timeline drives the gilt seam and the two leaves, plus the Blender meshes in stage.js.
+  function finish() {
+    if (show.phase !== 'opening') return;
+    show.phase = 'open';
+    mode.remove('closed','opening');
+    mode.add('opened');
+    show.lift = show.turn = show.burst = show.spill = 1;
+    skip.hidden = true;
+    book.inert = false;
+    $('#invitation').focus({preventScroll:true});
+    window.scrollTo(0,0);
+    show.refresh?.();
+  }
+  function skipIntro(){
+    if(show.phase !== 'opening') return;
+    intro?.pause();
+    finish();
+    clearTransforms();
+  }
+  function clearTransforms() {
+    document.querySelectorAll('#doors,.door,.seam,.inscription,.setting,.hint,.painting,.pages,.letter .ink>*').forEach(el => el.removeAttribute('style'));
+  }
+  function openBook() {
+    if(show.phase !== 'cover') return;
+    if(audio.paused) play();
+    prelude?.complete();
+    mode.add('opening');
+    show.phase = 'opening';
+    seal.disabled = true;
+    show.hover = false;
+    skip.hidden = false;
+    skip.focus({preventScroll:true});
+    if(motion.matches || !window.anime) { finish(); return; }
+    try {
+      const extra = mode.contains('sculpted') ? 1630 : 0;
+      intro = anime.createTimeline({defaults:{ease:'inOutSine'}, onComplete:finish})
+        .add('.hint',{opacity:0,y:10,duration:220},0)
+        .add('.inscription',{opacity:0,duration:400},60)
+        .add('.setting',{opacity:0,duration:280},30)
+        .add(show,{lift:1,duration:740,ease:'inOutCubic'},0)
+        .add(show,{union:.42,duration:extra ? 690 : 1,ease:'linear'},338)
+        .add(show,{union:.63,duration:extra ? 970 : 1,ease:'linear'},extra ? 1028 : 339)
+        .add(show,{union:1,duration:extra ? 570 : 1,ease:'linear'},extra ? 1998 : 340)
+        .add(show,{burst:1,duration:1160+extra,ease:'outQuad'},266)
+        .add('.seam',{scaleY:[0,1],opacity:[0,1],duration:450},218+extra)
+        .add('.seam',{opacity:0,duration:460},663+extra)
+        .add(show,{turn:1,duration:1580,ease:'inOutSine'},490+extra)
+        .add('.door',{ '--light':[0,.92],duration:1240},510+extra)
+        .add('.left',{rotateY:[0,-96],duration:1580,ease:'inOutSine'},490+extra)
+        .add('.right',{rotateY:[0,96],duration:1580,ease:'inOutSine'},490+extra)
+        .add('#doors',{opacity:0,duration:320},1760+extra)
+        .add(show,{spill:1,duration:2000,ease:'linear'},660+extra)
+        .add('.painting',{scale:[1.065,1],duration:1590,ease:'outCubic'},784+extra)
+        .add('.letter .ink > *',{opacity:[0,1],y:[15,0],duration:615,delay:anime.stagger(60),ease:'outQuad'},1210+extra);
+    } catch (err) {console.warn('Opening the still invitation',err); skipIntro();}
+  }
+  function draw(selector) {
+    if (motion.matches || !window.anime) return;
+    const paths = anime.svg.createDrawable(selector);
+    return anime.animate(paths,{draw:['0 0','0 1'],duration:1050,ease:'inOutQuad'});
+  }
+  seal.onclick = openBook;
+  seal.onpointerenter = () => show.hover = true;
+  seal.onpointerleave = () => show.hover = false;
+  skip.onclick = skipIntro;
+  // A downward scroll or upward swipe goes straight to the letter, with no new audio.
+  function readNow(){
+    if (show.phase !== 'cover') return;
+    prelude?.complete();
+    show.phase = 'opening';
+    finish();
+  }
+  let startY;
+  const cover = $('#cover');
+  cover.addEventListener('touchstart', e=>{startY=e.touches.length===1?e.touches[0].clientY:null}, {passive:true});
+  cover.addEventListener('touchend', e=>{
+    if (startY!==null && startY-e.changedTouches[0].clientY>44) readNow();
+    startY=null;
+  },{passive:true});
+  cover.addEventListener('wheel', e=>{if(e.deltaY>6&&!e.ctrlKey)readNow()},{passive:true});
+  addEventListener('keydown', e=>{if(e.key==='PageDown'||e.key==='ArrowDown')readNow()});
+  addEventListener('keydown', e => { if(e.key === 'Escape') skipIntro(); });
+  motion.addEventListener('change', () => {
+    if (motion.matches) { prelude?.complete(); skipIntro(); }
+    show.refresh?.();
+  });
+
+  for (const link of document.querySelectorAll('a.continue')) link.onclick = e => {
+    e.preventDefault();
+    const target = $(link.hash);
+    target.focus({preventScroll:true});
+    target.scrollIntoView({behavior:motion.matches ? 'instant' : 'smooth'});
+  };
+  if (window.IntersectionObserver) {
+    const io = new IntersectionObserver(changes => {
+      for(const {target,isIntersecting} of changes) {
+        if(!isIntersecting || show.phase !== 'open') continue;
+        io.unobserve(target);
+        if (!motion.matches && window.anime) {
+          if (target.querySelector('.signoff')) draw('.signoff path');
+          anime.animate(target.children,{y:[15,0],opacity:[0,1],delay:anime.stagger(65),duration:680,ease:'outQuad'});
+        }
+      }
+    },{threshold:.12});
+    document.querySelectorAll('.page:not(.letter) .ink').forEach(el=>io.observe(el));
+  }
+  prelude = draw('.flourish path');
+})();

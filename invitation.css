@@ -1,0 +1,270 @@
+@font-face{font-family:Vibes;src:url(fonts/great-vibes-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Marcellus;src:url(fonts/marcellus-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2);font-display:swap}
+@font-face{font-family:Cormorant;src:url(fonts/cormorant-garamond-latin-500-normal.woff2);font-weight:400 500;font-display:swap}
+@font-face{font-family:Cormorant;src:url(fonts/cormorant-garamond-latin-600-normal.woff2);font-weight:600 800;font-display:swap}
+@font-face{font-family:Cormorant;src:url(fonts/cormorant-garamond-latin-500-italic.woff2);font-style:italic;font-display:swap}
+
+:root {
+  --ink:#553137; --gold:#ba6858; --bronze:#853f38; --rose:#9b474a; --cream:#fff7f2;
+  --script:Vibes,"Segoe Script",cursive; --caps:Marcellus,Georgia,serif;
+  --paper:url(img/letterpress.webp); --arch:url(img/rose-arch.webp);
+  --v:1vh; --seal:min(calc(12.4 * var(--v)),8.8vw,150px);
+  background:#fff4ed; color:var(--ink); font:500 20px/1.4 Cormorant,Georgia,serif;
+  text-align:center; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+}
+@supports (height:1dvh){:root{--v:1dvh}}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,dl,dd{margin:0}
+html.closed{overflow:hidden;overscroll-behavior:none}
+button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;color:inherit;text-decoration:none}
+button{border:none;background:none;font:inherit;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #83323f;outline-offset:5px}
+[hidden],html:not(.js) :is(#cover,header,#scene,.clock,#countnote){display:none!important}
+.defs{position:absolute;pointer-events:none;width:0;height:0}
+button svg,a svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;width:1.33em;height:1.33em}
+#controls{position:fixed;z-index:9;top:max(env(safe-area-inset-top),18px);right:18px}
+#skip{display:flex;align-items:center;gap:6px;padding:0 18px;height:44px;background:#fffbf5f2;border-radius:24px;border:1px solid #bc7066;font:14px/1 var(--caps);box-shadow:0 2px 10px #70221b1a}
+@media(hover:hover){
+  #unseal:hover .hint{letter-spacing:.27em;color:#993f3a}
+  #unseal:hover .setting{filter:drop-shadow(0 5px 6px #7d23173d)}
+  .tools a:hover,.continue:hover{transform:translateY(-3px)}
+  .tools a:hover{background:#7a2c3b;color:white}
+}
+
+/* The arch is printed across two hinged leaves. */
+#cover,#scene{position:fixed;z-index:4;inset:0;height:calc(100 * var(--v));width:100%;overflow:hidden;color:var(--ink)}
+#scene{pointer-events:none;z-index:5}
+#doors{position:absolute;inset:0;perspective:125vw;perspective-origin:50% 54%;pointer-events:none}
+.door{position:absolute;inset:0 auto 0 0;width:50%;transform-origin:left center;backface-visibility:hidden}
+.door.right{left:50%;transform-origin:right center}
+.door:before{content:"";position:absolute;inset:0 -1.5px 0 0;background-image:var(--arch);background-size:100vw 100%;background-position:left center;background-repeat:no-repeat}
+.door.right:before{background-position:right center;inset:0 0 0 -1.5px}
+.door:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#88282758,transparent 22%,#fff4eb66 85%,#fff7f1);opacity:var(--light,0)}
+.right:after{transform:scaleX(-1)}
+.seam{position:absolute;width:2px;top:0;left:50%;height:100%;opacity:0;background:#fff4d8;box-shadow:0 0 16px 6px #ffcfb8,0 0 80px 20px #ffa590}
+.inscription{position:absolute;inset:0;user-select:none;pointer-events:none;text-shadow:0 1px 1px #fff9f4}
+.inscription>*{position:absolute;top:var(--y);left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.inscription .invoke{--y:17.6%;font-size:min(2.3vw,calc(4.3 * var(--v)));color:var(--bronze)}
+.kicker,.hint,.eyebrow,.date,.ref,.continue{font:normal clamp(13px,1.06vw,20px)/1.35 var(--caps);letter-spacing:.29em;text-transform:uppercase}
+.kicker{--y:26%;color:var(--bronze);display:flex;align-items:center;gap:1.2em;letter-spacing:.38em;font-size:clamp(12px,min(1.08vw,2.08vh),24px)}
+.filigree{width:min(5.2vw,11vh);height:1px;position:relative;display:block;background:linear-gradient(90deg,transparent,#c17664);margin-right:4px}
+.filigree:last-child{transform:rotate(180deg)}
+.filigree:after,.filigree:before{content:"";position:absolute;top:50%;right:0;transform:translate(50%,-50%) rotate(45deg);background:var(--gold);width:5px;height:5px}
+.filigree:before{right:9px;width:3px;height:3px}
+.names{
+  --y:39%;font:400 min(7.7vw,calc(14.2 * var(--v)))/1 var(--script);color:var(--rose);
+  display:flex;align-items:baseline;gap:.21em;padding-top:.13em;
+  text-shadow:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 2px 1px #85382e1f)
+}
+.names span{padding:.23em .23em .27em;margin:-.23em -.23em -.27em}
+@supports (background-clip:text){
+  .names span{
+    background:linear-gradient(117deg,#793637 9%,#a65049 31%,#d88c73 41%,#a9594a 46%,#7e3235 68%,#b86658 83%,#833133) 65% 50% / 260% 100%;
+    background-clip:text;color:transparent;animation:gild 8s ease-in-out infinite alternate
+  }
+  .names span:last-child{animation-delay:-2s}
+}
+@keyframes gild{0%,18%{background-position:100% 50%}80%,100%{background-position:10% 50%}}
+.names i{font:italic 500 .55em/1 Cormorant,Georgia,serif;color:#b86353;margin:0 .04em}
+.flourish{--y:50.9%;color:#bb715f;width:min(11.5vw,22vh);overflow:visible}
+.wedding{--y:57.7%;font:400 clamp(15px,min(1.54vw,2.9vh),36px)/1.2 Marcellus,Georgia,serif;text-transform:uppercase;letter-spacing:.13em;padding-left:.13em}
+.venue{--y:63.5%;font:600 clamp(17px,min(1.72vw,3.2vh),40px)/1.1 Cormorant,Georgia,serif}
+.prayer{--y:67.7%;color:var(--bronze);font:italic 500 clamp(16px,min(1.52vw,2.79vh),31px)/1.15 Cormorant,Georgia,serif}
+.orn{color:#bb7665;width:min(163px,41%);height:auto;display:block;margin:1.25rem auto}
+#unseal{
+  position:absolute;top:82%;left:50%;width:max(192px,3.05 * var(--seal));transform:translate(-50%,-50%);
+  height:calc(var(--seal) * 1.38);outline-offset:6px;display:grid;place-items:center;border-radius:50%
+}
+.setting{height:var(--seal);aspect-ratio:1;position:relative;display:grid;place-items:center;transition:filter .55s;filter:drop-shadow(0 3px 2px #9a514537)}
+.setting:before,.setting:after{
+  content:"";position:absolute;top:35%;right:72%;height:37%;width:118%;transform-origin:right center;transform:rotate(-5deg) skewY(-3deg);
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,14% 50%);
+  background:linear-gradient(5deg,#f7c9c2,#fffaf655 26%,transparent 59%,#ffebe955 86%,#a2584b66),
+    repeating-linear-gradient(4deg,#edbab233,#edbab233 1px,#fff5f233 1px,#ffffff15 2px),
+    linear-gradient(113deg,#fbd5c7,#d38076 19%,#ebada3 35%,#ffe0d5 49%,#d77e73 65%,#a64e4b 83%);
+  border-block:1px solid #a5584747
+}
+.setting:after{right:auto;left:72%;transform-origin:left center;transform:rotate(5deg) skewY(3deg) scaleX(-1) translateX(-100%)}
+#seal{height:var(--seal);aspect-ratio:1;display:grid;place-items:center;position:relative;z-index:1;border-radius:50%;box-shadow:0 6px 8px #7c2e214a}
+.cast{border-radius:51% 49% 54% 45%;font:500 calc(var(--seal)*.4)/1 Cinzel,Georgia,serif;position:absolute;inset:0;display:flex;justify-content:center;align-items:center;letter-spacing:-.13em;padding-right:.12em;color:#813430;background:linear-gradient(135deg,#c37062,#ffd9c8,#b6594c);box-shadow:inset 1px 2px 6px #fff7ed,inset -2px -3px 6px #833e38,0 4px 8px #8b393126;text-shadow:0 1px 2px #fff7e9}
+.cast:before{position:absolute;content:"";inset:12%;border:2px ridge #c98173;border-radius:50%}
+.cast span{transform:translateY(.12em)}
+.sculpted .cast,.sculpted .setting:before,.sculpted .setting:after{visibility:hidden}
+.sculpted #scene{filter:drop-shadow(0 3px 2px #863c302b)}
+.hint{position:absolute;top:109%;width:max-content;letter-spacing:.22em;padding-left:.22em;color:#71322c;font-size:clamp(12px,min(1.04vw,1.83vh),20px);text-shadow:0 1px 0 white;transition:letter-spacing .4s,color .4s}
+@keyframes glint{0%,35%{opacity:.5}to{opacity:1}}
+.opening :is(#unseal,#cover){pointer-events:none}
+.opening .door{will-change:transform}
+.opening .letter .ink>*{opacity:0}
+.opening #book{overflow:clip}
+.opened #cover{display:none}
+.closed #book{height:100vh;overflow:hidden}
+.closed .painting{top:0;position:relative}
+.closed .painting img{pointer-events:none}
+
+/* The book remains real, selectable, scrollable HTML. */
+#book{position:relative;display:grid;grid-template-columns:50% 50%;align-items:start;background:#ffefe6}
+.closed:not(.opening) #book{visibility:hidden}
+.painting{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;isolation:isolate;background:#fbe4d6}
+.couple{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%}
+.shimmer:before,.shimmer:after{content:"";position:absolute;inset:0;
+  background:radial-gradient(closest-side,#fff4c9,rgba(253,157,67,.45) 25%,transparent) 17% 42% / 16px 16px,
+    radial-gradient(closest-side,#fffad5,#e9914311,transparent) 29% 26% / 12px 12px,
+    radial-gradient(closest-side,#ffeca6,#e9914326,transparent) 77% 34% / 18px 18px,
+    radial-gradient(closest-side,#fff5c9,#e9914311,transparent) 65% 49% / 12px 12px;
+  background-repeat:no-repeat;animation:float 9s ease-in-out infinite}
+.shimmer:after{animation-delay:-5s;transform-origin:50% 60%}
+@keyframes float{from{opacity:0;transform:translate(-1%,4%)}35%,67%{opacity:1}to{opacity:0;transform:translate(3%,-17%)}}
+.shimmer{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 18% 16% at 11% 76%,#ffae484d,transparent),radial-gradient(ellipse 18% 16% at 88% 76%,#ffaf484d,transparent);animation:glint 2.6s ease-in-out infinite alternate;mix-blend-mode:screen}
+.pages{position:relative;box-shadow:-8px 0 35px #8a302b25}
+.page{
+  background:linear-gradient(#fff6ed08,#fffdfa45,#fff6ed14),var(--paper) center / 100% 100% no-repeat,#fff6ef;
+  position:relative;display:grid;align-content:center;justify-items:center;
+}
+.page{min-height:100vh;min-height:100svh;padding:clamp(86px,12vh,172px) 8% clamp(70px,9vh,128px);outline:none}
+.page+.page{border-top:1px solid #c48272}
+.page:before{content:"";position:absolute;inset:clamp(11px,1.4vw,32px);border:1px solid #b7655277;outline:1px solid #e2968166;outline-offset:-5px;pointer-events:none}
+.ink{position:relative;max-width:590px;width:100%;font-size:clamp(17px,1.36vw,24px);color:var(--ink);text-wrap:balance}
+.page h2,.signature{word-spacing:.1em;font:400 clamp(40px,4vw,82px)/1.3 var(--script);color:var(--rose);margin:.48em 0 .12em}
+p.ar{font:400 clamp(22px,1.9vw,37px)/1.8 Amiri,serif;color:var(--bronze)}
+p.bismillah{font-size:clamp(29px,2.5vw,48px)}
+.translation,.lineage,.sub,#countnote{font-style:italic;font-size:.96em;line-height:1.35}
+.translation{font-size:.9em}
+.parents{font-size:1.33em;font-weight:600}
+.note{margin:.35em 0}
+.page .full{font-size:clamp(36px,3.8vw,86px);line-height:1.19}
+.weds{font:italic 500 1.25em/1 Cormorant,serif;margin:1em 0 -.22em;color:var(--bronze)}
+.date,.eyebrow,.ref{font-size:clamp(12px,.94vw,18px);color:var(--bronze);letter-spacing:.19em}
+.date{color:var(--ink);font-size:clamp(14px,1.12vw,20px);letter-spacing:.14em}
+.continue{display:inline-flex;align-items:center;gap:10px;font-size:clamp(11px,.82vw,15px);min-height:44px;letter-spacing:.16em;margin-top:clamp(22px,4vh,60px);color:var(--bronze);border-bottom:1px solid #bb756480;transition:transform .35s}
+.continue svg{width:18px;height:18px}
+.clock{display:flex;justify-content:center;gap:clamp(30px,3.8vw,75px);margin:1.7em 0 .6em}
+.clock div{display:flex;flex-direction:column-reverse;align-items:center;min-width:2.8em}
+.clock dd{font-size:2.35em;font-variant-numeric:lining-nums tabular-nums;line-height:1;color:var(--rose)}
+.clock dt{font:11px/2 var(--caps);letter-spacing:.16em;text-transform:uppercase}
+.plan{display:flex;margin:1.6em auto 0;max-width:26em;line-height:1.45;gap:12px}
+.plan div{flex:1}
+.plan div+div{position:relative}
+.plan div+div:before{content:"";position:absolute;left:-7px;top:12%;bottom:12%;width:1px;background:#ce8877}
+.plan dt{font-weight:600;color:var(--bronze);font-size:1.1em}
+.plan dd{font-variant-numeric:lining-nums;font-size:.98em}
+h3{font-weight:600;font-size:1.53em;margin-bottom:.2em}
+address{font-style:normal;font-size:1em;line-height:1.35;margin:auto;max-width:24em;text-wrap:balance}
+.tools{display:flex;justify-content:center;align-items:center;gap:.7em;margin:1.38em auto 0}
+.tools a{border:1px solid var(--ink);border-radius:40px;padding:0 1.3em;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:.7em;font:clamp(13px,.95vw,17px)/1.2 var(--caps);transition:transform .3s,color .3s,background .3s}
+.tools .solid{background:var(--bronze);border-color:var(--bronze);color:#fff7f0}
+.crescent{
+  display:block;width:min(36%,clamp(106px,16.5vh,184px));height:auto;margin:0 auto 1.38em;
+  filter:drop-shadow(0 3px 3px #8b49312e)
+}
+.signoff{width:min(32%,136px);height:auto;color:#b06558;display:block;margin:1.3em auto 0}
+.en{font-style:italic;font-size:1.07em;margin:.6em auto}
+.ref{font-size:.7em;margin-top:1.4em}
+.numbers{font-size:1.25em;line-height:1.65;font-variant-numeric:lining-nums}
+.family .orn{margin:2em auto}
+.family-note{margin-top:1em;font-size:1.15em}
+.signature{margin-top:1em}
+/* Keep complete spreads on laptops without fixing the height of enlarged text. */
+@media(min-width:961px) and (min-aspect-ratio:9/10){
+  .page{padding-block:clamp(72px,9.8vh,124px) clamp(50px,7vh,100px)}
+  .ink{font-size:clamp(17px,min(1.4vw,2.27vh),24px)}
+  .page h2,.signature{font-size:clamp(38px,min(4vw,6.4vh),80px)}
+  .page .full{font-size:clamp(36px,min(3.8vw,6.1vh),74px)}
+  .page .orn{margin:clamp(13px,2.4vh,30px) auto}
+  .page .continue{margin-top:clamp(12px,3vh,42px)}
+  .clock{margin:1.3em auto .55em}
+  .blessing .ar{font-size:clamp(21px,min(1.9vw,3vh),34px)}
+  .family .orn{margin:2em auto}
+}
+@media(min-width:961px) and (max-height:785px){
+  .page{padding-block:73px 43px}
+  .page .orn{margin:1.65vh auto}
+  p.bismillah{font-size:30px}
+  .page .continue{margin-top:13px}
+  .page .plan{margin-top:1em}
+  .clock{margin:1em auto .42em}
+  .tools{margin-top:1em}
+  .weds{margin:.72em auto -.24em}
+  .page .full{margin-top:.36em}
+  .letter .ink{line-height:1.29}
+  .page .ar{line-height:1.6}
+}
+@media(max-width:960px),(max-aspect-ratio: 9/10){
+  #book{display:block}
+  .painting{position:relative;height:auto;max-height:78svh}
+  .couple{height:auto;max-height:78svh;object-position:50% 58%}
+  .ink{font-size:clamp(18px,3.1vw,22px)}
+  .page h2,.page .full{font-size:clamp(36px,7.85vw,64px)}
+  .page{padding:80px 7%;min-height:0}
+  .blessing,.family{min-height:100svh}
+  .letter{padding-top:70px}
+  .page .orn{margin:1.25em auto}
+  .wide{display:none}
+}
+@media (max-aspect-ratio: 13/10){
+  :root{--arch:url(img/rose-arch-square.webp);--seal:min(calc(12.2 * var(--v)),14vw)}
+  .inscription .invoke{--y:17%;font-size:3.6vw}
+  .kicker{--y:25%;font-size:clamp(11px,1.62vw,23px)}
+  .names{--y:38.5%;font-size:11.4vw}
+  .wedding{font-size:2.3vw}
+  .venue{font-size:2.65vw}
+  .prayer{font-size:2.4vw}
+  .flourish{width:18vw}
+  .hint{font-size:clamp(12px,1.55vw,22px)}
+}
+@media (max-aspect-ratio: 4/5){
+  :root{--seal:min(21vw,calc(10.8 * var(--v)))}
+  .inscription .invoke{--y:16.5%;font-size:min(5.6vw,calc(3.73 * var(--v)))}
+  .kicker{--y:23.1%;font-size:clamp(11px,min(2.82vw,1.7vh),18px);letter-spacing:.32em;gap:1em}
+  .filigree{width:9vw}
+  .names{--y:39.8%;font-size:min(19.2vw,calc(9.6 * var(--v)));display:flex;flex-direction:column;gap:0;align-items:center;line-height:.87;padding:0}
+  .names i{font-size:.48em;line-height:1;padding:.2em 0 .3em}
+  .flourish{--y:55%;width:min(25vw,14vh)}
+  .wedding{--y:60.2%;font-size:clamp(13px,min(3.79vw,2.25vh),26px);letter-spacing:.085em}
+  .venue{--y:65%;font-size:clamp(16px,min(5vw,2.88vh),31px)}
+  .prayer{--y:68.55%;font-size:clamp(15px,min(4.5vw,2.42vh),28px)}
+  #unseal{top:79.6%}
+  .hint{top:101.5%;font-size:clamp(11px,min(2.9vw,1.7vh),17px);letter-spacing:.19em}
+}
+@media(max-aspect-ratio: 2/3){
+  :root{--arch:url(img/rose-arch-tall.webp)}
+}
+@media(max-width:610px){
+  .page .full{font-size:clamp(31px,9vw,55px)}
+  .page h2,.signature{font-size:clamp(38px,10vw,60px)}
+  .date{letter-spacing:.085em}
+  .parents{font-size:1.23em}
+  .note,.lineage{font-size:17px}
+  p.bismillah{font-size:27px}
+  .plan{font-size:16px;text-wrap:balance}
+  .tools{gap:7px}
+  .tools a{font-size:12px;gap:6px;padding:0 1em;min-height:44px}
+}
+@media(max-width:610px) and (max-height:660px){
+  .family{padding-block:44px}
+  .family .orn{margin-block:1em}
+  .family .signature{margin-block:.64em .15em}
+  .family .numbers{line-height:1.45}
+  .family .signoff{margin-top:.9em}
+}
+@media(max-width:365px){
+  .tools a{padding:0 .75em}
+  .plan{flex-direction:column}
+  .plan div+div:before{display:none}
+  .hint,.kicker{font-size:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #controls{top:10px;right:12px}
+  .kicker,.hint{font-size:10px}
+  .hint{top:102%}
+  .wedding{font-size:min(13px,2.2vw)}
+  .venue{font-size:min(15px,2.9vw)}
+  .prayer{--y:68.4%;font-size:13px}
+  .inscription .invoke{font-size:min(3vw,5.15vh)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){.names span{background:none;color:CanvasText}}

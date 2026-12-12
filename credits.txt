@@ -1,0 +1,16 @@
+Tasmiya & Faiz  |  Rose Gold
+
+Music for the private preview
+Raataan Lambiyan from Shershaah, 50-second excerpt
+Jubin Nautiyal and Asees Kaur. Music and lyrics by Tanishk Bagchi.
+https://www.youtube.com/watch?v=Dm6YRJHy64c
+The family supplied the audio file. Music clearance is pending.
+
+Illustrations created with the built-in ImageGen tool.
+Monogrammed seal modeled in Blender.
+Wedding bands, silk ribbon and petals rendered in Three.js r187 (MIT license).
+The opening uses Anime.js 4.2.2 (MIT license).
+Both third-party code licenses are in vendor/.
+
+Typefaces are Great Vibes, Cinzel, Cormorant Garamond, Amiri and Marcellus.
+Their SIL Open Font License notices are included in fonts/.

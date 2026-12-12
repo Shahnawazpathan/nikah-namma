@@ -1,0 +1,2 @@
+# Preserve calendar CRLF line endings in GitHub Pages downloads.
+*.ics -text whitespace=cr-at-eol

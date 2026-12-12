@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Tasmiya and Faiz//Nikah//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:tf-20270104@shahnawazpathan.github.io
+DTSTAMP:20261212T093000Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:Tasmiya & Faiz - Nikah and reception
+DESCRIPTION:Nikah after Namaz-e-Maghrib. Reception and dinner from 7:00
+  PM to 11:00 PM IST.\nShahnawaz Pathan +91 93565 50356
+LOCATION:Sahara Wedding Lawn\, Sahara City\, beside Falak Garden Hall\,
+  opposite Mannat Bungalow\, Khardi Road\, Kausa\, Mumbra\, Thane\,
+  Maharashtra 400612\, India
+END:VEVENT
+END:VCALENDAR
